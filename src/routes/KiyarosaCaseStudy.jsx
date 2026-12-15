@@ -40,7 +40,7 @@ const SCRIPT_FONT_URL = "https://fonts.googleapis.com/css2?family=Italianno&disp
 
 const META = [
   { k: "Product", v: "Kiyarosa, Ayurvedic skincare (D2C)" },
-  { k: "Scope", v: "20 final desktop screens" },
+  { k: "Scope", v: "20+ final desktop screens" },
   { k: "Explored", v: "4 homepage directions" },
   { k: "Catalogue", v: "59 products · 4 collections" },
 ];
@@ -430,9 +430,13 @@ function Tag({ kind, children, isDark }) {
   );
 }
 
+// Each side is set on its own so a card can override one side (e.g. a coloured
+// borderLeft) without React dropping it when the theme re-renders the card.
+const cardBorder = (c) => ({ borderTop: `1px solid ${c}`, borderRight: `1px solid ${c}`, borderBottom: `1px solid ${c}`, borderLeft: `1px solid ${c}` });
+
 function Card({ children, theme, style }) {
   return (
-    <div style={{ padding: "24px 26px", borderRadius: 18, background: theme.card, border: `1px solid ${theme.line}`, height: "100%", boxSizing: "border-box", ...style }}>
+    <div style={{ padding: "24px 26px", borderRadius: 18, background: theme.card, ...cardBorder(theme.line), height: "100%", boxSizing: "border-box", ...style }}>
       {children}
     </div>
   );

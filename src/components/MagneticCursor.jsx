@@ -158,7 +158,7 @@ function CursorImpl({ theme, reduced }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
-  }, [cursorX, cursorY]);
+  }, [cursorX, cursorY, reduced]);
 
   const s = SIZES[variant] || SIZES.default;
 

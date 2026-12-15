@@ -173,7 +173,7 @@ function useTitle(route) {
       const project = projects.find((p) => p.id === id);
       document.title = project ? `Yachi Patel · ${project.title}` : "Yachi Patel · Project not found";
     } else {
-      document.title = titles[route] || "Yachi Patel · Portfolio";
+      document.title = titles[route] || "Yachi Patel · Page not found";
     }
   }, [route]);
 }
@@ -258,8 +258,9 @@ export default function App() {
     else setRoute(next);
   };
 
-  const isProjectDetail = route.startsWith("project:");
-  const projectId = isProjectDetail ? route.split(":")[1] : null;
+  const projectId = route.startsWith("project:") ? route.split(":")[1] : null;
+  // Only real projects get a detail page; old or mistyped project links show "Page not found".
+  const isProjectDetail = projectId !== null && projects.some((p) => p.id === projectId);
 
   return (
     <MotionConfig reducedMotion={reduced ? "always" : "never"}>

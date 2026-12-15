@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Children, useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, Minus, Plus } from "lucide-react";
 import Reveal from "../components/Reveal.jsx";
 import CaseSummary from "../components/CaseSummary.jsx";
@@ -369,8 +369,12 @@ function Tag({ kind, children, isDark }) {
   return <span style={{ display: "inline-block", padding: "4px 10px", borderRadius: 999, background: bg, color: fg, fontFamily: "Inter", fontSize: 12.5, fontWeight: 600, lineHeight: 1.3 }}>{children}</span>;
 }
 
+// Each side is set on its own so a card can override one side (e.g. a coloured
+// borderLeft) without React dropping it when the theme re-renders the card.
+const cardBorder = (c) => ({ borderTop: `1px solid ${c}`, borderRight: `1px solid ${c}`, borderBottom: `1px solid ${c}`, borderLeft: `1px solid ${c}` });
+
 function Card({ children, theme, style }) {
-  return <div style={{ padding: "24px 26px", borderRadius: 18, background: theme.card, border: `1px solid ${theme.line}`, height: "100%", boxSizing: "border-box", ...style }}>{children}</div>;
+  return <div style={{ padding: "24px 26px", borderRadius: 18, background: theme.card, ...cardBorder(theme.line), height: "100%", boxSizing: "border-box", ...style }}>{children}</div>;
 }
 
 function Bullets({ items, style, ordered }) {
@@ -504,7 +508,7 @@ function Wireframe({ kind, theme }) {
     Pricing: [r("1fr 2.2fr 1fr", ["Logo", "Nav", "CTA"]), r("1fr", ["Headline + reassurance line"]), r("1fr", ["Monthly / Yearly toggle"]), r("1fr 1fr 1fr", ["Starter", "Team, highlighted", "Business"], 96), r("1fr 1fr", ["Explainer", "Plan × seats = total"], 76), r("1fr", ["Comparison table, grouped rows"], 112), r("1fr 2fr", ["FAQ intro", "Accordion"], 64), r("1fr", ["CTA band + footer"])],
     Contact: [r("1fr 2.2fr 1fr", ["Logo", "Nav", "CTA"]), <div key="c" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}><div style={{ display: "flex", flexDirection: "column", gap: 6 }}><WB theme={theme} h={60}>Headline + promise</WB><WB theme={theme} h={50}>Sales route</WB><WB theme={theme} h={50}>Support route</WB><WB theme={theme} h={50}>Press route</WB></div><div style={{ display: "flex", flexDirection: "column", gap: 6 }}><WB theme={theme}>Name · Email</WB><WB theme={theme} h={44}>Company · Team size</WB><WB theme={theme}>Topic chips</WB><WB theme={theme} h={60}>Message</WB><WB theme={theme}>Send</WB></div></div>, r("1fr 1fr 1fr", ["Hub", "Hub", "Remote"], 64), r("1fr", ["Footer"])],
   };
-  return <div role="img" aria-label={`Low-fidelity wireframe of the ${kind} page`} style={{ padding: 12, borderRadius: 16, border: `1px solid ${theme.line}`, background: theme.card, display: "flex", flexDirection: "column", gap: 6 }}>{rows[kind]}</div>;
+  return <div role="img" aria-label={`Low-fidelity wireframe of the ${kind} page`} style={{ padding: 12, borderRadius: 16, border: `1px solid ${theme.line}`, background: theme.card, display: "flex", flexDirection: "column", gap: 6 }}>{Children.toArray(rows[kind])}</div>;
 }
 
 /* ── Prototype: the pricing calculator, with yearly and Starter-limit states ── */

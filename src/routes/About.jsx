@@ -209,11 +209,11 @@ function SkillJar({ theme, isMobile }) {
   const isSmallDesktop = useMediaQuery("(max-width: 1199px)");
 
   const categories = [
-    { label: "Research", color: "pastel2", skills: ["Competitive Analysis", "Information Architecture", "Persona Creation", "User Surveys", "Focus Groups", "User Interviews", "Empathy Mapping", "Journey Mapping", "Storyboarding", "Heuristic Evaluation"] },
-    { label: "Design", color: "pastel1", skills: ["Wireframing", "Mockups", "Interactive Prototyping", "Responsive Design", "Accessible Design", "Component Libraries", "Typography", "Color Theory", "Iconography", "Grid Systems"] },
-    { label: "Testing", color: "pastel4", skills: ["Usability Testing", "User Testing", "Observational Studies", "Cognitive Walkthroughs", "A/B Testing"] },
-    { label: "Tools", color: "pastel3", skills: ["Figma", "Webflow", "WordPress", "Wix", "Framer", "Adobe XD", "Sketch", "InVision", "Balsamiq", "Proto.io", "Maze", "Miro", "Adobe Creative Suite", "Cvent", "Hotjar", "Google Analytics", "HTML", "CSS", "JavaScript", "Jira", "Notion", "Slack"] },
-    { label: "AI", color: "pastel5", skills: ["ChatGPT", "Claude", "Gemini", "Relume", "UX Pilot", "Magic Patterns", "Builder.io", "Figma Make", "Lovable", "Antigravity", "Google Stitch", "Pomelli", "Gamma AI"] },
+    { label: "Research", color: "pastel2", skills: ["Competitive Analysis", "Information Architecture", "Persona Creation", "User Surveys", "User Interviews", "Empathy Mapping", "Journey Mapping", "Storyboarding", "Heuristic Evaluation"] },
+    { label: "Design", color: "pastel1", skills: ["Wireframing", "Mockups", "Interactive Prototyping", "Responsive Design", "Accessible Design", "Typography", "Color Theory"] },
+    { label: "Testing", color: "pastel4", skills: ["Usability Testing", "Observational Studies", "Cognitive Walkthroughs", "A/B Testing", "User Testing"] },
+    { label: "Tools", color: "pastel3", skills: ["Figma", "Canva", "Adobe Premiere Pro", "HTML", "CSS", "JavaScript", "Jira", "Notion"] },
+    { label: "AI", color: "pastel5", skills: ["ChatGPT", "Claude", "Gemini", "Builder.io", "Figma Make", "Lovable", "Antigravity", "Google Stitch", "Claude Design"] },
   ];
 
   const allSkills = categories.flatMap((cat, ci) =>

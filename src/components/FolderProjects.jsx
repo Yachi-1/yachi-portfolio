@@ -7,6 +7,21 @@ import { projects } from "../data/projects.js";
 import { useBreakpoint, useMediaQuery } from "../hooks/useBreakpoint.js";
 import { useA11yReducedMotion } from "../hooks/useA11yReducedMotion.js";
 
+// Up to three projects open into a straight, even row of cards above the
+// folder; more than that falls back to scattering them around it.
+const CARD_W = 300;
+const CARD_GAP = 44;
+const FAN = projects.length <= 3;
+
+function fanPosition(i, n) {
+  const offset = i - (n - 1) / 2;
+  return {
+    x: offset * (CARD_W + CARD_GAP),
+    y: -290,
+    rotate: 0,
+  };
+}
+
 const SCATTER_POSITIONS = [
   { x: -220, y: -360 }, // Top-Left
   { x: 220, y: -360 },  // Top-Right
@@ -81,11 +96,12 @@ function DesktopFolder({ theme, mode, isOpen, setIsOpen, setRoute, reduced }) {
       border: `1px solid ${theme.line}`,
       position: "relative",
       overflow: "hidden",
-      display: "flex", alignItems: "center", justifyContent: "center",
+      display: "flex", justifyContent: "center",
       boxShadow: "0 20px 40px rgba(0,0,0,0.06)",
-      minHeight: isOpen ? 1100 : 600,
+      minHeight: isOpen ? (FAN ? 900 : 1100) : 600,
+      alignItems: isOpen && FAN ? "flex-end" : "center",
       transition: "all 0.8s cubic-bezier(0.22, 1, 0.36, 1)",
-      padding: isOpen ? "80px 60px" : "40px",
+      padding: isOpen ? (FAN ? "0 60px 64px" : "80px 60px") : "40px",
       maxWidth: 1200,
       margin: "0 auto"
     }}>
@@ -113,7 +129,7 @@ function DesktopFolder({ theme, mode, isOpen, setIsOpen, setRoute, reduced }) {
               zIndex: 2,
             }}
           >
-            Click on the portfolio folder to view all projects.
+            Click on the projects folder to view all projects.
           </motion.p>
         )}
       </AnimatePresence>
@@ -133,7 +149,7 @@ function DesktopFolder({ theme, mode, isOpen, setIsOpen, setRoute, reduced }) {
           role="button"
           tabIndex={0}
           aria-expanded={isOpen}
-          aria-label={isOpen ? "Close portfolio folder" : "Open portfolio folder"}
+          aria-label={isOpen ? "Close projects folder" : "Open projects folder"}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
@@ -306,7 +322,7 @@ function MobileFolder({ theme, mode, isOpen, setIsOpen, setRoute }) {
         role="button"
         tabIndex={0}
         aria-expanded={isOpen}
-        aria-label={isOpen ? "Close portfolio folder" : "Open portfolio folder"}
+        aria-label={isOpen ? "Close projects folder" : "Open projects folder"}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -331,7 +347,7 @@ function MobileFolder({ theme, mode, isOpen, setIsOpen, setRoute }) {
         <FolderBack scale={0.7} />
 
         {!isOpen && projects.slice(0, 5).map((p, i) => {
-          const numProjects = 5;
+          const numProjects = Math.min(projects.length, 5);
           const spreadRange = 160;
           const startX = -(spreadRange / 2);
           const stepX = spreadRange / (numProjects - 1 || 1);
@@ -409,29 +425,45 @@ function ProjectThumb({ p, theme, mode, size = 150, isHovered = false }) {
 
 function DesktopProjectItem({ p, i, isOpen, floatY, floatDuration, theme, mode, closedX, closedY, closedRotate, setRoute, reduced }) {
   const [isHovered, setIsHovered] = useState(false);
+  const n = projects.length;
+  const open = FAN
+    ? fanPosition(i, n)
+    : { x: SCATTER_POSITIONS[i]?.x || 0, y: SCATTER_POSITIONS[i]?.y || 0, rotate: 0 };
+  const lift = isOpen && isHovered && !reduced;
+  const go = () => {
+    if (p.pdfLink) window.open(p.pdfLink, "_blank");
+    else setRoute(`project:${p.id}`);
+  };
   return (
     <motion.div
       role="button"
       tabIndex={isOpen ? 0 : -1}
+      aria-label={`${p.title}: ${p.subtitle}. View case study`}
       onClick={(e) => {
         if (isOpen) {
           e.stopPropagation();
-          if (p.pdfLink) window.open(p.pdfLink, "_blank");
-          else setRoute(`project:${p.id}`);
+          go();
+        }
+      }}
+      onKeyDown={(e) => {
+        if (isOpen && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          e.stopPropagation();
+          go();
         }
       }}
       initial={{ x: 0, y: 0, scale: 0.8, opacity: 0 }}
       animate={{
         opacity: 1,
-        x: isOpen ? SCATTER_POSITIONS[i]?.x || 0 : closedX,
-        y: isOpen ? SCATTER_POSITIONS[i]?.y || 0 : closedY,
-        rotate: isOpen ? 0 : closedRotate,
-        scale: isOpen ? 1 : 0.75,
+        x: isOpen ? open.x : closedX,
+        y: isOpen ? open.y - (lift ? 18 : 0) : closedY,
+        rotate: isOpen ? (lift ? 0 : open.rotate) : closedRotate,
+        scale: isOpen ? (lift ? 1.03 : 1) : (FAN ? 0.375 : 0.75),
         zIndex: isOpen ? (isHovered ? 50 : 40) : 2
       }}
       transition={{
         type: "spring", stiffness: 180, damping: 22,
-        delay: isOpen ? i * 0.05 : 0
+        delay: isOpen && !isHovered ? i * 0.06 : 0
       }}
       style={{
         position: "absolute", bottom: 0, cursor: "pointer",
@@ -441,29 +473,97 @@ function DesktopProjectItem({ p, i, isOpen, floatY, floatDuration, theme, mode, 
       }}
       onHoverStart={() => { if (isOpen) { setIsHovered(true); } }}
       onHoverEnd={() => isOpen && setIsHovered(false)}
+      onFocus={() => isOpen && setIsHovered(true)}
+      onBlur={() => setIsHovered(false)}
       data-magnet="0"
       data-cursor="view"
       data-cursor-label="View"
     >
-      <motion.div
-        animate={isOpen && !reduced ? { y: floatY } : { y: 0 }}
-        transition={isOpen && !reduced ? { duration: floatDuration, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }}
-        whileHover={isOpen && !reduced ? { scale: 1.05 } : {}}
-      >
-        <ProjectThumb p={p} theme={theme} mode={mode} size={150} isHovered={isHovered} />
+      {FAN ? (
+        <ShowcaseCard p={p} theme={theme} mode={mode} isOpen={isOpen} isHovered={isHovered} />
+      ) : (
         <motion.div
-          animate={{ opacity: isOpen ? 1 : 0 }}
-          style={{
-            fontFamily: "Inter", fontSize: 14, fontWeight: 500,
-            color: isHovered ? theme.accent : theme.ink,
-            textAlign: "center", marginTop: 12,
-            transition: "color 0.3s ease"
-          }}
+          animate={isOpen && !reduced ? { y: floatY } : { y: 0 }}
+          transition={isOpen && !reduced ? { duration: floatDuration, repeat: Infinity, ease: "easeInOut" } : { duration: 0.3 }}
+          whileHover={isOpen && !reduced ? { scale: 1.05 } : {}}
         >
-          {p.title}
+          <ProjectThumb p={p} theme={theme} mode={mode} size={150} isHovered={isHovered} />
+          <motion.div
+            animate={{ opacity: isOpen ? 1 : 0 }}
+            style={{
+              fontFamily: "Inter", fontSize: 14, fontWeight: 500,
+              color: isHovered ? theme.accent : theme.ink,
+              textAlign: "center", marginTop: 12,
+              transition: "color 0.3s ease"
+            }}
+          >
+            {p.title}
+          </motion.div>
         </motion.div>
-      </motion.div>
+      )}
     </motion.div>
+  );
+}
+
+function ShowcaseCard({ p, theme, mode, isOpen, isHovered }) {
+  const dark = mode === "dark";
+  return (
+    <div style={{
+      width: CARD_W,
+      borderRadius: 24,
+      overflow: "hidden",
+      background: theme.card,
+      border: `1px solid ${isHovered ? theme.accent + "55" : theme.line}`,
+      boxShadow: isOpen
+        ? (isHovered
+          ? (dark ? "0 30px 60px rgba(0,0,0,0.55)" : "0 30px 60px rgba(30,20,60,0.22)")
+          : (dark ? "0 18px 40px rgba(0,0,0,0.45)" : "0 18px 40px rgba(30,20,60,0.13)"))
+        : "0 12px 24px rgba(0,0,0,0.1)",
+      textAlign: "left",
+      transition: "box-shadow 0.35s ease, border-color 0.35s ease",
+    }}>
+      <div style={{
+        width: CARD_W, height: CARD_W, position: "relative", overflow: "hidden",
+        background: `linear-gradient(135deg, ${theme[p.color1]}, ${theme[p.color2]})`,
+      }}>
+        <ProjectVisual project={p} theme={theme} hover={isHovered} />
+      </div>
+      <motion.div
+        animate={{ opacity: isOpen ? 1 : 0 }}
+        transition={{ duration: 0.3, delay: isOpen ? 0.25 : 0 }}
+        style={{ padding: "16px 20px 18px" }}
+      >
+        <div style={{
+          fontFamily: "'Caveat', cursive", fontSize: 17, lineHeight: 1.1,
+          color: theme.accent, marginBottom: 4,
+        }}>
+          {p.domain}
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
+          <div style={{
+            fontFamily: "Inter", fontSize: 19, fontWeight: 600, letterSpacing: "-0.02em",
+            color: isHovered ? theme.accent : theme.ink, lineHeight: 1.2,
+            transition: "color 0.3s ease",
+          }}>
+            {p.title}
+          </div>
+        </div>
+        <div style={{ fontFamily: "Inter", fontSize: 13, color: theme.inkSoft, marginTop: 4 }}>
+          {p.subtitle}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", marginTop: 14, paddingTop: 12, borderTop: `1px solid ${theme.line}` }}>
+          <span style={{
+            fontFamily: "Inter", fontSize: 12, fontWeight: 500,
+            color: isHovered ? theme.accent : theme.inkMute,
+            display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0,
+            transition: "color 0.3s ease",
+          }}>
+            View case study
+            <motion.span animate={{ x: isHovered ? 4 : 0 }} transition={{ type: "spring", stiffness: 300, damping: 20 }} aria-hidden="true">→</motion.span>
+          </span>
+        </div>
+      </motion.div>
+    </div>
   );
 }
 
@@ -554,7 +654,7 @@ function FolderFront({ isOpen, compact }) {
         boxShadow: "0 8px 16px rgba(0,0,0,0.08), inset 0 2px 8px rgba(255,255,255,0.6)",
         display: "flex", alignItems: "center", gap: 8
       }}>
-        {isOpen ? "Close portfolio" : "Open portfolio ✿"}
+        {isOpen ? "Close projects" : "Open projects ✿"}
       </div>
     </motion.div>
   );

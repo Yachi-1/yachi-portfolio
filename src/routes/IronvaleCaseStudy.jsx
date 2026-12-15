@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { Children, useId, useState } from "react";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import Reveal from "../components/Reveal.jsx";
 import CaseSummary from "../components/CaseSummary.jsx";
@@ -380,8 +380,12 @@ function Tag({ kind, children, isDark }) {
   return <span style={{ display: "inline-block", padding: "4px 10px", borderRadius: 999, background: bg, color: fg, fontFamily: "Inter", fontSize: 12.5, fontWeight: 600, lineHeight: 1.3 }}>{children}</span>;
 }
 
+// Each side is set on its own so a card can override one side (e.g. a coloured
+// borderLeft) without React dropping it when the theme re-renders the card.
+const cardBorder = (c) => ({ borderTop: `1px solid ${c}`, borderRight: `1px solid ${c}`, borderBottom: `1px solid ${c}`, borderLeft: `1px solid ${c}` });
+
 function Card({ children, theme, style }) {
-  return <div style={{ padding: "24px 26px", borderRadius: 18, background: theme.card, border: `1px solid ${theme.line}`, height: "100%", boxSizing: "border-box", ...style }}>{children}</div>;
+  return <div style={{ padding: "24px 26px", borderRadius: 18, background: theme.card, ...cardBorder(theme.line), height: "100%", boxSizing: "border-box", ...style }}>{children}</div>;
 }
 
 function Bullets({ items, style, ordered }) {
@@ -472,7 +476,7 @@ function Wireframe({ kind, theme }) {
     Projects: [head, r("1fr 1fr", ["Headline", "Intro"]), r("repeat(4, 1fr) 2fr", [{ t: "All" }, "Com", "Ind", "Res", "Showing 6 of 1,240"]), r("1fr", ["Featured project: image + overlay facts"], 96), r("1fr 1fr", ["Name · facts · year", "Name · facts · year"], 56), r("1fr 1fr 1fr", ["Card", "Card", "Card"], 44), r("1fr", [{ t: "Request archive" }]), footer],
     Contact: [head, r("1fr 1fr", ["Headline", "Intro + response promise"]), <div key="c" style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 6 }}><div style={{ display: "flex", flexDirection: "column", gap: 6 }}><WB theme={theme}>Project inquiry</WB>{r("1fr 1fr", ["Name", "Company"])}{r("1fr 1fr", ["Email", "Phone"])}<WB theme={theme}>Type chips</WB>{r("1fr 1fr", ["Budget", "Start"])}<WB theme={theme} h={44}>Scope notes</WB>{r("1fr 1fr", ["Reply promise", { t: "Send" }])}</div><div style={{ display: "flex", flexDirection: "column", gap: 6 }}><WB theme={theme} h={70}>Main office</WB><WB theme={theme} h={70}>Map</WB><WB theme={theme} h={70}>Other desks (3)</WB></div></div>, footer],
   };
-  return <div role="img" aria-label={`Low-fidelity wireframe of the ${kind} page; orange blocks mark the primary action`} style={{ padding: 12, borderRadius: 16, border: `1px solid ${theme.line}`, background: theme.card, display: "flex", flexDirection: "column", gap: 6 }}>{rows[kind]}</div>;
+  return <div role="img" aria-label={`Low-fidelity wireframe of the ${kind} page; orange blocks mark the primary action`} style={{ padding: 12, borderRadius: 16, border: `1px solid ${theme.line}`, background: theme.card, display: "flex", flexDirection: "column", gap: 6 }}>{Children.toArray(rows[kind])}</div>;
 }
 
 /* ── Prototype: the inquiry form's budget and timing fields, redesigned ── */

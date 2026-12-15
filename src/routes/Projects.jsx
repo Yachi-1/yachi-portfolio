@@ -110,37 +110,70 @@ function ProjectCard({ p, theme, mode, setRoute, isMobile, isTablet, reduced }) 
       </div>
 
       {/* Info */}
-      <div style={{ padding: isMobile ? "12px 12px 14px" : "20px 22px 24px", display: "flex", flexDirection: "column", gap: isMobile ? 4 : 6 }}>
-        {/* Title */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-          <h3 style={{
-            fontFamily: "Inter", fontSize: isMobile ? 14 : isTablet ? 19 : 20,
-            fontWeight: 600, letterSpacing: "-0.02em",
-            color: isHovered ? theme.accent : theme.ink,
-            margin: 0, lineHeight: 1.2,
-            transition: "color 0.3s ease",
-          }}>{p.title}</h3>
-          
-          {/* Hover arrow */}
-          <motion.div
-            animate={{ opacity: isHovered ? 1 : 0, x: isHovered ? 0 : -10 }}
-            transition={{ duration: 0.3 }}
-            style={{
-              width: isMobile ? 28 : 38, height: isMobile ? 28 : 38, borderRadius: 999,
-              background: theme.bgAlt,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >
-            <ArrowRight size={isMobile ? 14 : 18} color={theme.ink} />
-          </motion.div>
-        </div>
+      <div style={{
+        padding: isMobile ? "12px 12px 14px" : "22px 24px 22px",
+        display: "flex", flexDirection: "column", flex: 1,
+      }}>
+        {/* Domain */}
+        {!isMobile && (
+          <div style={{
+            fontFamily: "'Caveat', cursive", fontSize: 19, lineHeight: 1.1,
+            color: theme.accent, marginBottom: 6,
+          }}>{p.domain}</div>
+        )}
 
-        {/* Subtitle */}
+        <h3 style={{
+          fontFamily: "Inter", fontSize: isMobile ? 15 : isTablet ? 21 : 23,
+          fontWeight: 600, letterSpacing: "-0.025em",
+          color: isHovered ? theme.accent : theme.ink,
+          margin: 0, lineHeight: 1.15,
+          transition: "color 0.3s ease",
+        }}>{p.title}</h3>
+
         <div style={{
-          fontFamily: "'Caveat', cursive", fontSize: isMobile ? 14 : 16,
-          color: theme.accent, lineHeight: 1.2,
+          fontFamily: "Inter", fontSize: isMobile ? 12 : 14, fontWeight: 500,
+          color: theme.inkSoft, marginTop: isMobile ? 3 : 6, lineHeight: 1.3,
         }}>{p.subtitle}</div>
+
+        {!isMobile && (
+          <>
+            <p style={{
+              fontFamily: "Inter", fontSize: 14, lineHeight: 1.55, color: theme.inkMute,
+              margin: "14px 0 0",
+              display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical",
+              overflow: "hidden", minHeight: "3.1em",
+            }}>{p.description}</p>
+
+            <div style={{
+              marginTop: "auto", paddingTop: 18,
+            }}>
+              <div style={{
+                borderTop: `1px solid ${theme.line}`, paddingTop: 16,
+                display: "flex", justifyContent: "space-between", alignItems: "center",
+              }}>
+                <span style={{
+                  fontFamily: "Inter", fontSize: 13, fontWeight: 600,
+                  color: isHovered ? theme.accent : theme.ink,
+                  transition: "color 0.3s ease",
+                }}>View case study</span>
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ x: isHovered && !reduced ? 3 : 0 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  style={{
+                    width: 36, height: 36, borderRadius: 999,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    background: isHovered ? theme.accent : "transparent",
+                    border: `1px solid ${isHovered ? theme.accent : theme.line}`,
+                    transition: "background 0.3s ease, border-color 0.3s ease",
+                  }}
+                >
+                  <ArrowRight size={16} color={isHovered ? "#fff" : theme.ink} />
+                </motion.span>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </motion.div>
   );
