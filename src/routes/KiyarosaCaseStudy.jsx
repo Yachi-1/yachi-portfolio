@@ -696,8 +696,8 @@ function PackDemo({ theme, isDark, isMobile }) {
 // Hero content for the case study page.
 const SUMMARY = {
   oneLineTitle: true,
-  title: "Kiyarosa: an Ayurvedic store built around",
-  accent: "concerns",
+  title: "Kiyarosa: an",
+  accent: "Ayurvedic store",
   lede: "Shoppers often know their skin or hair problem but not the product that fixes it, and they’re wary of a “natural” brand they’ve never heard of. I have designed screens that show ingredients on every product card and make checkout feel safe.",
   meta: [
     { k: "Role", v: "UI/UX designer" },
@@ -705,7 +705,7 @@ const SUMMARY = {
     { k: "Explored", v: "4 homepage directions" },
     { k: "Catalogue", v: "59 products · 4 collections" },
   ],
-  hero: { src: heroImg, w: 2000, h: 875, alt: "The top of the Kiyarosa homepage: a pill navigation bar with a NEW badge on Concerns, and a hero photo of brass bowls of turmeric, saffron, sandalwood and aloe." },
+  hero: { src: heroImg, w: 2880, h: 1260, uncropped: true, alt: "The top of the Kiyarosa homepage: a pill navigation bar with a NEW badge on Concerns, and a hero photo of brass bowls of turmeric, saffron, sandalwood and aloe." },
   problem: {
     title: "Shoppers know their problem, not the product",
     text: "People buying Ayurvedic skincare meet ingredients they can’t pronounce and have to trust a “natural” claim from a brand they don’t know. The store had to feel warm and botanical, and still work as well as the marketplaces they already use.",
@@ -786,6 +786,8 @@ export default function KiyarosaCaseStudy({ theme, mode, setRoute }) {
         </div>
       </section>
       )}
+      {/* On desktop the section nav lives in the rail, so keep a gap between the hero image and the first section. */}
+      {!isMobileOrTablet && <div aria-hidden="true" style={{ height: 72 }} />}
 
       {/* 1 ── OVERVIEW */}
       <Section {...sp} n={1} id="overview" eyebrow="The brief" title="Project overview" alt>

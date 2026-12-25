@@ -5,6 +5,7 @@ import { useBreakpoint } from "../hooks/useBreakpoint.js";
 import ParticleLogo from "./ParticleLogo.jsx";
 
 import { useA11yReducedMotion } from "../hooks/useA11yReducedMotion.js";
+import { SHOW_PROJECTS } from "../data/projects.js";
 
 
 const QUICK_LINKS = [
@@ -12,7 +13,7 @@ const QUICK_LINKS = [
   { id: "about", label: "About" },
   { id: "projects", label: "Projects" },
   { id: "resume", label: "Resume" },
-];
+].filter((it) => SHOW_PROJECTS || it.id !== "projects");
 
 function makeHoverHandlers(theme, reduced) {
   return {

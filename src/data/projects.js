@@ -1,3 +1,7 @@
+// Projects are hidden from the whole site while this is false. Set it back to
+// true to restore the nav link, home folder, Projects page and case studies.
+export const SHOW_PROJECTS = false;
+
 export const projects = [
   {
     id: "vegas",

@@ -3,7 +3,7 @@ import { useA11yReducedMotion } from "../hooks/useA11yReducedMotion.js";
 import { Sun, Moon } from "lucide-react";
 import { useState } from "react";
 import { useBreakpoint, useMediaQuery } from "../hooks/useBreakpoint.js";
-import { projects } from "../data/projects.js";
+import { projects, SHOW_PROJECTS } from "../data/projects.js";
 import ParticleLogo from "./ParticleLogo.jsx";
 
 
@@ -12,7 +12,7 @@ const NAV_ITEMS = [
   { id: "about", label: "About" },
   { id: "projects", label: "Projects" },
   { id: "resume", label: "Resume" },
-];
+].filter((it) => SHOW_PROJECTS || it.id !== "projects");
 
 export default function Nav({ theme, mode, setMode, route, setRoute }) {
   const reduced = useA11yReducedMotion();

@@ -53,7 +53,7 @@ export default function CaseSummary({
           <Reveal delay={0.25}>
             <div style={{ marginTop: isMobile ? 26 : 34, borderRadius: 20, overflow: "hidden", border: `1px solid ${theme.line}`, boxShadow: shadow, background: hero.bg || theme.card }}>
               <img src={hero.src} width={hero.w} height={hero.h} alt={hero.alt} fetchpriority="high" decoding="async"
-                style={{ width: "100%", height: isMobile ? "auto" : "clamp(240px, 30vw, 420px)", objectFit: "cover", objectPosition: hero.position || "top center", display: "block" }} />
+                style={{ width: "100%", height: isMobile || hero.uncropped ? "auto" : "clamp(240px, 30vw, 420px)", objectFit: "cover", objectPosition: hero.position || "top center", display: "block" }} />
             </div>
           </Reveal>
         </div>

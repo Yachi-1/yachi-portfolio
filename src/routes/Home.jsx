@@ -7,6 +7,7 @@ import Reveal from "../components/Reveal.jsx";
 import MagneticButton from "../components/MagneticButton.jsx";
 import SectionDivider from "../components/SectionDivider.jsx";
 import FolderProjects from "../components/FolderProjects.jsx";
+import { SHOW_PROJECTS } from "../data/projects.js";
 import ApproachSection from "../components/ApproachSection.jsx";
 import HeroCard from "../components/HeroCard.jsx";
 import { useBreakpoint, useMediaQuery } from "../hooks/useBreakpoint.js";
@@ -419,10 +420,12 @@ export default function Home({ theme, mode, setRoute }) {
 
             <Reveal delay={0.6}>
               <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12, alignItems: "center", marginTop: 20, pointerEvents: "auto" }}>
-                <MagneticButton theme={theme} primary style={{ padding: "12px 22px", fontSize: 13 }} onClick={() => { setRoute("projects"); }}>
-                  See my work <ArrowRight size={14} />
-                </MagneticButton>
-                <MagneticButton theme={theme} style={{ padding: "12px 22px", fontSize: 13 }} onClick={() => { setRoute("about"); }}>
+                {SHOW_PROJECTS && (
+                  <MagneticButton theme={theme} primary style={{ padding: "12px 22px", fontSize: 13 }} onClick={() => { setRoute("projects"); }}>
+                    See my work <ArrowRight size={14} />
+                  </MagneticButton>
+                )}
+                <MagneticButton theme={theme} primary={!SHOW_PROJECTS} style={{ padding: "12px 22px", fontSize: 13 }} onClick={() => { setRoute("about"); }}>
                   About me
                 </MagneticButton>
               </div>
@@ -431,8 +434,12 @@ export default function Home({ theme, mode, setRoute }) {
         </div>
       </section>
 
-      <SectionDivider theme={theme} />
-      <FolderProjects theme={theme} mode={mode} setRoute={setRoute} />
+      {SHOW_PROJECTS && (
+        <>
+          <SectionDivider theme={theme} />
+          <FolderProjects theme={theme} mode={mode} setRoute={setRoute} />
+        </>
+      )}
       <SectionDivider theme={theme} />
       <ApproachSection theme={theme} />
     </div>

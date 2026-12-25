@@ -26,10 +26,12 @@ const ProjectDetail = lazy(loadProjectDetail);
 function usePrefetchRoutes() {
   useEffect(() => {
     const prefetch = () => {
-      loadProjects();
+      if (SHOW_PROJECTS) {
+        loadProjects();
+        loadProjectDetail();
+      }
       loadAbout();
       loadResume();
-      loadProjectDetail();
     };
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(prefetch, { timeout: 3000 });
@@ -40,7 +42,7 @@ function usePrefetchRoutes() {
   }, []);
 }
 import { useA11yReducedMotion } from "./hooks/useA11yReducedMotion.js";
-import { projects } from "./data/projects.js";
+import { projects, SHOW_PROJECTS } from "./data/projects.js";
 import { resetScroll, scrollToTop } from "./utils/scroll.js";
 
 function isTouchDevice() {
@@ -165,12 +167,12 @@ function useTitle(route) {
     const titles = {
       home: "Yachi Patel · Home",
       about: "Yachi Patel · About",
-      projects: "Yachi Patel · Projects",
+      ...(SHOW_PROJECTS ? { projects: "Yachi Patel · Projects" } : {}),
       resume: "Yachi Patel · Resume",
     };
     if (route.startsWith("project:")) {
       const id = route.split(":")[1];
-      const project = projects.find((p) => p.id === id);
+      const project = SHOW_PROJECTS && projects.find((p) => p.id === id);
       document.title = project ? `Yachi Patel · ${project.title}` : "Yachi Patel · Project not found";
     } else {
       document.title = titles[route] || "Yachi Patel · Page not found";
@@ -178,7 +180,7 @@ function useTitle(route) {
   }, [route]);
 }
 
-const KNOWN_ROUTES = ["home", "about", "projects", "resume"];
+const KNOWN_ROUTES = ["home", "about", ...(SHOW_PROJECTS ? ["projects"] : []), "resume"];
 
 // Shown for any URL that doesn't match a page, instead of an empty screen.
 function NotFound({ theme, setRoute }) {
@@ -260,7 +262,7 @@ export default function App() {
 
   const projectId = route.startsWith("project:") ? route.split(":")[1] : null;
   // Only real projects get a detail page; old or mistyped project links show "Page not found".
-  const isProjectDetail = projectId !== null && projects.some((p) => p.id === projectId);
+  const isProjectDetail = SHOW_PROJECTS && projectId !== null && projects.some((p) => p.id === projectId);
 
   return (
     <MotionConfig reducedMotion={reduced ? "always" : "never"}>
@@ -302,7 +304,7 @@ export default function App() {
               <RouteScrollReset />
               {route === "home" && <Home theme={theme} mode={mode} setRoute={navigate} />}
               {route === "about" && <About theme={theme} mode={mode} />}
-              {route === "projects" && <Projects theme={theme} mode={mode} setRoute={navigate} />}
+              {SHOW_PROJECTS && route === "projects" && <Projects theme={theme} mode={mode} setRoute={navigate} />}
               {route === "resume" && <Resume theme={theme} mode={mode} setRoute={navigate} />}
               {isProjectDetail && (
                 <ProjectDetail id={projectId} theme={theme} mode={mode} setRoute={navigate} />
